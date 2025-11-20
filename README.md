@@ -18,26 +18,66 @@ Script pra preparar **pré-treino de LLM** a partir de um `.txt`.
 
 ## Requisitos
 
+Instale as dependências usando o arquivo `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
+
+Ou manualmente:
+
 ```bash
 pip install -U datasets transformers
 ```
 
 ## Uso
 
-Edite o topo do script (caminho do `.txt`, tokenizer, `CHUNK_SIZE`) e rode:
+O script agora aceita argumentos via linha de comando. Exemplo básico:
 
 ```bash
-python tokenizer_script_for_any_txt.py
+python tokenizer_script_for_any_txt.py --input_file dataset.txt
+```
+
+### Argumentos Disponíveis
+
+| Argumento | Padrão | Descrição |
+| :--- | :--- | :--- |
+| `--input_file` | (Obrigatório) | Caminho do arquivo .txt de entrada. |
+| `--tokenizer` | `gpt2` | Nome ou caminho do tokenizer Hugging Face. |
+| `--chunk_size` | `512` | Tamanho do contexto (sequence length). |
+| `--batch_size` | `6000` | Tamanho do batch para processamento. |
+| `--output_dir` | `tokenized_dataset_...` | Pasta de saída customizada. |
+| `--num_proc` | auto | Número de workers paralelos. |
+| `--seed` | `42` | Seed aleatória. |
+
+Exemplo completo:
+
+```bash
+python tokenizer_script_for_any_txt.py \
+    --input_file dados_limpos.txt \
+    --tokenizer bert-base-uncased \
+    --chunk_size 1024 \
+    --output_dir ./meu_dataset_tokenizado
 ```
 
 Saída (exemplo):
 
 ```
-tokenized_dataset_gpt2_YYYYMMDDTHHMMSSZ/
+meu_dataset_tokenizado/
   ├─ train/
   ├─ validation/
   └─ manifest.json
 ```
+
+## ⚠️ Avisos Importantes
+
+### Limpeza de Cache
+O script executa `rm -rf ~/.cache/huggingface/*` ao final para liberar espaço. **Isso apaga todos os modelos e datasets cacheados na sua máquina.** Se estiver rodando localmente e quiser manter seus caches, comente essa linha no final do script.
+
+### Tokens Especiais (BOS/EOS)
+O script tenta adicionar `bos_token` e `eos_token` automaticamente.
+*   Se o tokenizer não tiver esses tokens definidos (ex: alguns modelos BERT ou T5 podem variar), certifique-se de configurá-los ou esteja ciente de que eles não serão adicionados.
+*   A ausência deles pode afetar o desempenho de modelos causais (GPT-style) se não for tratada.
 
 ## Dica (collate PyTorch)
 
